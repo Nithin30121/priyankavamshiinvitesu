@@ -686,64 +686,83 @@ const DRIFT_LOOP = { duration: 30, delay: 2.6, ease: 'easeInOut', repeat: Infini
 const DRIFT_AT_REST = { scale: 1, x: '0%', y: '0%' }
 const AT_ONCE = { duration: 0 }
 
-/** Each page's whole picture, softly extended round it to fill the screen (see PageFill). */
-const pageFills = [invitationUrl, familiesPlainUrl, festivitiesUrl, ceremonyUrl, venueUrl, lakesideUrl]
-/** Everything the card shows, page by page. */
+/** Everything the card shows, page by page: each page's layers and moving parts, then its whole
+ * picture, softly extended round it to fill the screen (see PageFill). The first page's come in
+ * two parts: all it shows as it arrives, then what it adds once it has settled. */
 const cardPictures = [
-  invitationBackdropUrl,
-  ...INVITATION_LAYERS.map((layer) => layer.src),
-  invitationPlainUrl,
-  invitationSkyNearUrl,
-  invitationLotusGlowUrl,
-  invitationHazeUrl,
-  invitationPillarShineUrl,
-  invitationPillarShineGlowUrl,
-  flowersLeftUrl,
-  flowersRightUrl,
-  ...LETTERING.map((l) => l.src),
-  familiesPlainUrl,
-  familiesBackdropUrl,
-  ...FAMILIES_PETALS.map((l) => l.src),
-  FAMILIES_CLOVER.src,
-  ...FAMILIES_PADS.flatMap((l) => (l.flower ? [l.src, l.flower.src] : [l.src])),
-  FAMILIES_LAYERS.stones.src,
-  FAMILIES_LAYERS.feather.src,
-  ...FAMILIES_TEXT.map((l) => l.src),
-  familiesShineUrl,
-  familiesShineGlowUrl,
-  festivitiesBackdropUrl,
-  ...FESTIVITIES_LAYERS.filter((l) => l.name !== 'lotus').map((l) => l.src),
-  ...FESTIVITIES_LOTUS.map((l) => l.src),
-  ...FESTIVITIES_TEXT.map((l) => l.src),
-  ...FESTIVITIES_ICONS.map((l) => l.src),
-  ceremonyBackdropUrl,
-  ...CEREMONY_LAYERS.filter((l) => l.name !== 'lotus').map((l) => l.src),
-  ...CEREMONY_LOTUS.map((l) => l.src),
-  CEREMONY_GLOW.src,
-  ...CEREMONY_TEXT.map((l) => l.src),
-  venueBackdropUrl,
-  ...VENUE_LAYERS.map((l) => l.src),
-  ...VENUE_TEXT.map((l) => l.src),
-  VENUE_CODE.src,
-  VENUE_FALLS.src,
-  venueFallsMapUrl,
-  VENUE_BREEZE.src,
-  venueBreezeMapUrl,
-  venueShineUrl,
-  venueShineGlowUrl,
-  VENUE_LOTUS_REST.src,
-  ...VENUE_LOTUS.map((l) => l.src),
-  lakesideBackdropUrl,
-  ...LAKESIDE_LAYERS.map((l) => l.src),
-  LAKESIDE_LIVING.src,
-  lakesideLivingMapUrl,
-  ...LAKESIDE_TEXT.map((l) => l.src),
-  LAKESIDE_BUTTON.src,
-  ...pageFills,
+  [
+    invitationBackdropUrl,
+    ...INVITATION_LAYERS.map((layer) => layer.src),
+    invitationSkyNearUrl,
+    invitationHazeUrl,
+    flowersLeftUrl,
+    flowersRightUrl,
+    ...LETTERING.map((l) => l.src),
+    invitationUrl,
+  ],
+  // (its flowers in the breeze, the lotus's glow and the glint down the pillar)
+  [invitationPlainUrl, invitationMotionUrl, invitationLotusGlowUrl, invitationPillarShineUrl, invitationPillarShineGlowUrl],
+  [
+    familiesPlainUrl,
+    familiesBackdropUrl,
+    familiesPondUrl,
+    ...FAMILIES_PETALS.map((l) => l.src),
+    FAMILIES_CLOVER.src,
+    ...FAMILIES_PADS.flatMap((l) => (l.flower ? [l.src, l.flower.src] : [l.src])),
+    FAMILIES_LAYERS.stones.src,
+    FAMILIES_LAYERS.feather.src,
+    ...FAMILIES_TEXT.map((l) => l.src),
+    familiesShineUrl,
+    familiesShineGlowUrl,
+  ],
+  [
+    festivitiesBackdropUrl,
+    ...FESTIVITIES_LAYERS.filter((l) => l.name !== 'lotus').map((l) => l.src),
+    ...FESTIVITIES_LOTUS.map((l) => l.src),
+    ...FESTIVITIES_TEXT.map((l) => l.src),
+    ...FESTIVITIES_ICONS.map((l) => l.src),
+    festivitiesUrl,
+  ],
+  [
+    ceremonyBackdropUrl,
+    ...CEREMONY_LAYERS.filter((l) => l.name !== 'lotus').map((l) => l.src),
+    ...CEREMONY_LOTUS.map((l) => l.src),
+    CEREMONY_GLOW.src,
+    ...CEREMONY_TEXT.map((l) => l.src),
+    ceremonyUrl,
+  ],
+  [
+    venueBackdropUrl,
+    ...VENUE_LAYERS.map((l) => l.src),
+    ...VENUE_TEXT.map((l) => l.src),
+    VENUE_CODE.src,
+    VENUE_FALLS.src,
+    venueFallsMapUrl,
+    VENUE_BREEZE.src,
+    venueBreezeMapUrl,
+    venueShineUrl,
+    venueShineGlowUrl,
+    VENUE_LOTUS_REST.src,
+    ...VENUE_LOTUS.map((l) => l.src),
+    venueUrl,
+  ],
+  [
+    lakesideBackdropUrl,
+    ...LAKESIDE_LAYERS.map((l) => l.src),
+    LAKESIDE_LIVING.src,
+    lakesideLivingMapUrl,
+    ...LAKESIDE_TEXT.map((l) => l.src),
+    LAKESIDE_BUTTON.src,
+    lakesideUrl,
+  ],
 ]
-/** All of it, each picture once (the lotus page's plain picture is one of its layers and also
- * its fill), so it can be decoded before the flight ends. */
-export const invitationAssets = [...new Set(cardPictures)]
+/** All of it, in the order it is needed, each picture once (the lotus page's plain picture is one
+ * of its layers and also its fill), so each part can be decoded before it is needed: the first,
+ * all the first page shows as it arrives, before the flight ends (see App.jsx). */
+export const invitationPictures = (() => {
+  const seen = new Set()
+  return cardPictures.map((page) => page.filter((src) => !seen.has(src) && seen.add(src)))
+})()
 
 /**
  * A page's picture carried out to the edges of any screen: its blurred copy behind it, and, on a

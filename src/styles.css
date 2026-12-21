@@ -81,7 +81,7 @@ body {
   cursor: zoom-out;
 }
 
-/* nothing to tap yet: the names are still appearing */
+/* nothing to tap yet: the names are still appearing (or the invitation's first page coming) */
 .sky-canvas[data-ready='false'] {
   cursor: default;
 }

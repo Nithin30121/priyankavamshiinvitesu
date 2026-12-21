@@ -76,13 +76,17 @@ function loadImage(src) {
 /**
  * The living cloudscape. Tapping any cloud launches the camera through it at speed;
  * `onArrive` fires as the screen fills with mist, so the invitation can take over.
+ * `onShown` fires once the sky has appeared, and no cloud can be tapped until
+ * `invitationReady` (the invitation's first page ready to be shown whole).
  */
-export default function CloudSky({ onArrive }) {
+export default function CloudSky({ onArrive, onShown, invitationReady = true }) {
   const reduce = useReducedMotion()
   const reduceRef = useRef(reduce)
   reduceRef.current = reduce
   const arriveRef = useRef(onArrive)
   arriveRef.current = onArrive
+  const shownRef = useRef(onShown)
+  shownRef.current = onShown
 
   const hostRef = useRef(null)
   const canvasRef = useRef(null)
@@ -126,9 +130,16 @@ export default function CloudSky({ onArrive }) {
   }, [])
 
   // Taps, clicks and Enter do nothing until the names have appeared (the last of them has come
-  // into focus), so the greeting is always read before the journey can begin.
+  // into focus), so the greeting is always read before the journey can begin, and until the
+  // invitation's first page is ready (on a slow connection its pictures may still be coming).
   const [namesShown, setNamesShown] = useState(false)
+  const canGo = namesShown && invitationReady
   const greetingOn = mode !== 'loading' && fontReady
+  // the sky has appeared (or, without WebGL, its painting): the invitation's pictures can come now,
+  // without holding it back
+  useEffect(() => {
+    if (mode !== 'loading') shownRef.current?.()
+  }, [mode])
   useEffect(() => {
     if (!greetingOn) return undefined
     // only a safety net, should the names' animation never report that it has finished
@@ -361,7 +372,7 @@ export default function CloudSky({ onArrive }) {
   const onKeyDown = (e) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault()
-      if (!namesShown) return
+      if (!canGo) return
       const r = hostRef.current.getBoundingClientRect()
       launch(r.left + r.width / 2, r.top + r.height * 0.42)
     }
@@ -391,12 +402,12 @@ export default function CloudSky({ onArrive }) {
       className="sky-canvas"
       data-mode={mode}
       data-zoomed={launched}
-      data-ready={namesShown}
+      data-ready={canGo}
       role="button"
       tabIndex={0}
       aria-label={`${GREETING_TEXT}. Fly through the clouds to the wedding invitation`}
-      aria-disabled={!namesShown}
-      onClick={(e) => namesShown && launch(e.clientX, e.clientY)}
+      aria-disabled={!canGo}
+      onClick={(e) => canGo && launch(e.clientX, e.clientY)}
       onKeyDown={onKeyDown}
       onPointerMove={onPointerMove}
       onPointerLeave={onPointerLeave}
@@ -462,7 +473,7 @@ export default function CloudSky({ onArrive }) {
 
       {/* the cue to tap, only once tapping works */}
       <AnimatePresence>
-        {!launched && namesShown && (
+        {!launched && canGo && (
           <motion.div
             key="start"
             className="hint"
