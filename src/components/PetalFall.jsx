@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { FRAME_GAP } from './frameGap'
+import { drawScale } from './drawScale'
 import { trackSize } from './trackSize'
 
 // Soft pink petals drifting down: each sways from side to side, turns and tumbles as it falls
@@ -139,7 +140,7 @@ export default function PetalFall({
     const spawn = (w, h, scatter) => makePetal(w, h, scatter, st.sprites.length, scale, from)
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const dpr = drawScale()
       const { width: w, height: h } = sizeRef.current
       if (w !== st.w || h !== st.h || dpr !== st.dpr) {
         st.w = w

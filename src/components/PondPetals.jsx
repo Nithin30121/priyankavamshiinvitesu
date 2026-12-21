@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { FRAME_GAP } from './frameGap'
+import { drawScale } from './drawScale'
 import { trackSize } from './trackSize'
 import { COLORS, petalSprite } from './PetalFall.jsx'
 
@@ -111,7 +112,7 @@ export default function PondPetals({ active, onLand, className }) {
     let last = 0
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const dpr = drawScale()
       const { width: w, height: h } = sizeRef.current
       if (w !== st.w || h !== st.h || dpr !== st.dpr) {
         st.w = w

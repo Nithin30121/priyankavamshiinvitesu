@@ -2,6 +2,8 @@
 // top of the picture's <img> and draws only what moves, so the rest of the picture is always the
 // browser's own crisp, untouched pixels.
 
+import { drawScale } from '../components/drawScale'
+
 const VERTEX = /* glsl */ `
 attribute vec2 aPos;
 varying vec2 vUv;
@@ -109,7 +111,7 @@ export function createPictureRenderer(canvas, image, map, fragment) {
     },
     /** Sizes its pixels for a canvas laid out `width` × `height` CSS pixels. */
     resize(width, height) {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const dpr = drawScale()
       const w = Math.max(1, Math.min(Math.round(width * dpr), maxWidth))
       const h = Math.max(1, Math.round((w * height) / Math.max(width, 1)))
       if (canvas.width !== w || canvas.height !== h) {

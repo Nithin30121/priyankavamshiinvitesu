@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { FRAME_GAP } from './frameGap'
+import { drawScale } from './drawScale'
 import { trackSize } from './trackSize'
 
 // Tiny specks of golden light drifting up through the ceremony page's arch, around the couple:
@@ -93,7 +94,7 @@ export default function RisingSparkles({ active, className, config = CEREMONY })
     if (!st.specks.length) for (let i = 0; i < cfg.first; i++) st.specks.push(makeSpeck(cfg, true))
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const dpr = drawScale()
       const { width: w, height: h } = sizeRef.current
       if (w !== st.w || h !== st.h || dpr !== st.dpr) {
         st.w = w

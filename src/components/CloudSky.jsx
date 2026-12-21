@@ -16,6 +16,7 @@ import { createSkyRenderer } from '../gl/createSkyRenderer'
 import { createCloudField } from '../gl/cloudField'
 import { OVERSIZE, ZOOM, focusForTap, viewFor } from '../gl/camera'
 import { FRAME_GAP } from './frameGap'
+import { drawScale } from './drawScale'
 import { phoneTilt } from './phoneTilt'
 
 const INTRO = { duration: 3.4, ease: [0.16, 1, 0.3, 1] }
@@ -60,7 +61,6 @@ const GREETING_TEXT = 'With hearts full of love, Priyanka and Vamshi'
 // their animation never report that it has finished, taps are let through at the latest by now.
 const NAMES_AT_LATEST = 7000
 
-const MAX_DPR = 2
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
 
 function loadImage(src) {
@@ -163,7 +163,7 @@ export default function CloudSky({ onArrive, onShown, invitationReady = true }) 
     let prevZ = z.get()
     let prevP = portal.get()
     let speed = 0
-    const maxDpr = Math.min(window.devicePixelRatio || 1, MAX_DPR)
+    const maxDpr = drawScale()
     let dpr = maxDpr
     let frames = 0
     let spent = 0
