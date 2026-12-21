@@ -654,48 +654,34 @@ body {
   inset: 0;
 }
 
-/* a floating lotus: it bobs, and within that drifts to and fro and rocks about its base, while
-   its page can be seen (otherwise it rests exactly in place) */
+/* The moving pieces below each move in two ways at once, each in its own time, while their page
+   can be seen (otherwise they rest exactly in place). Both motions run on the piece itself, with
+   keyframes of its own (--bob, --sway, --rock, --rock-2, --drift and --turn name them; see
+   move() in Invitation.jsx): the first on `translate` or `rotate`, the second on `transform`,
+   which comes after it, as if it ran on the picture inside. */
+
+/* a floating lotus: it bobs, and within that drifts to and fro and rocks about its base */
 .invite__float {
   position: absolute;
+  transform-origin: 50% 88%;
 }
 
 .invite__scene .invite__float img {
   inset: 0;
   width: 100%;
   height: 100%;
-  transform-origin: 50% 88%;
 }
 
-.invite__scene--live .invite__float {
-  animation: invite-bob var(--bob-time) ease-in-out var(--bob-delay) infinite alternate;
-}
-
-.invite__scene--live .invite__float img {
-  animation: invite-sway var(--sway-time) ease-in-out var(--sway-delay) infinite alternate;
-}
-
-@keyframes invite-bob {
-  from {
-    transform: translateY(calc(var(--bob) * -1));
-  }
-  to {
-    transform: translateY(var(--bob));
-  }
-}
-
-@keyframes invite-sway {
-  from {
-    transform: translateX(calc(var(--sway) * -1)) rotate(calc(var(--tilt) * -1));
-  }
-  to {
-    transform: translateX(var(--sway)) rotate(var(--tilt));
-  }
+.invite__scene--live .invite__float,
+.invite__scene--live .invite__pad {
+  animation:
+    var(--bob) var(--bob-time) ease-in-out var(--bob-delay) infinite alternate,
+    var(--sway) var(--sway-time) ease-in-out var(--sway-delay) infinite alternate;
 }
 
 /* a lotus flower on the venue page, rocking gently about the foot of its stem (its
-   transform-origin), each in its own time, while its page can be seen: two slow swings out of step
-   with each other, so it never swings like a pendulum */
+   transform-origin): two slow swings out of step with each other, so it never swings like a
+   pendulum */
 .invite__rock {
   position: absolute;
 }
@@ -704,38 +690,17 @@ body {
   inset: 0;
   width: 100%;
   height: 100%;
-  transform-origin: inherit;
 }
 
 .invite__scene--live .invite__rock {
-  animation: invite-rock var(--rock-time) ease-in-out var(--rock-delay) infinite alternate;
-}
-
-.invite__scene--live .invite__rock img {
-  animation: invite-rock-again var(--rock-time-2) ease-in-out var(--rock-delay-2) infinite alternate;
-}
-
-@keyframes invite-rock {
-  from {
-    transform: rotate(calc(var(--tilt) * -1));
-  }
-  to {
-    transform: rotate(var(--tilt));
-  }
-}
-
-@keyframes invite-rock-again {
-  from {
-    transform: rotate(calc(var(--tilt-2) * -1));
-  }
-  to {
-    transform: rotate(var(--tilt-2));
-  }
+  animation:
+    var(--rock) var(--rock-time) ease-in-out var(--rock-delay) infinite alternate,
+    var(--rock-2) var(--rock-time-2) ease-in-out var(--rock-delay-2) infinite alternate;
 }
 
 /* a lily pad on the lotus page: it bobs, and within that drifts to and fro and turns a little
-   about its middle, carrying the lotus flower resting on it (which rocks on it, as the venue
-   page's flowers do), while its page can be seen (otherwise it rests exactly in place) */
+   about its middle (as a floating lotus does, above), carrying the lotus flower resting on it
+   (which rocks on it, as the venue page's flowers do) */
 .invite__pad,
 .invite__pad > div {
   position: absolute;
@@ -751,18 +716,10 @@ body {
   height: 100%;
 }
 
-.invite__scene--live .invite__pad {
-  animation: invite-bob var(--bob-time) ease-in-out var(--bob-delay) infinite alternate;
-}
-
-.invite__scene--live .invite__pad > div {
-  animation: invite-sway var(--sway-time) ease-in-out var(--sway-delay) infinite alternate;
-}
-
 /* something resting on the lotus page's water (a petal, the peacock feather): it drifts a little
-   this way and that, rising and settling as it goes (by --lift), and turns a little about its
-   middle, each in its own time, while its page can be seen (its own name: .invite__drift is the
-   first page's camera, whose turning point is not its middle) */
+   this way and that, rising and settling as it goes (the feather), and turns a little about its
+   middle (its own name: .invite__drift is the first page's camera, whose turning point is not its
+   middle) */
 .invite__afloat {
   position: absolute;
 }
@@ -774,29 +731,9 @@ body {
 }
 
 .invite__scene--live .invite__afloat {
-  animation: invite-drift var(--drift-time) ease-in-out var(--drift-delay) infinite alternate;
-}
-
-.invite__scene--live .invite__afloat img {
-  animation: invite-turn var(--turn-time) ease-in-out var(--turn-delay) infinite alternate;
-}
-
-@keyframes invite-drift {
-  from {
-    transform: translate(calc(var(--dx) * -1), calc(var(--dy) * -1)) scale(1);
-  }
-  to {
-    transform: translate(var(--dx), var(--dy)) scale(var(--lift, 1));
-  }
-}
-
-@keyframes invite-turn {
-  from {
-    transform: rotate(calc(var(--turn) * -1));
-  }
-  to {
-    transform: rotate(var(--turn));
-  }
+  animation:
+    var(--drift) var(--drift-time) ease-in-out var(--drift-delay) infinite alternate,
+    var(--turn) var(--turn-time) ease-in-out var(--turn-delay) infinite alternate;
 }
 
 /* a picture beside an event on the festivities page, popping up as its line is unveiled; the

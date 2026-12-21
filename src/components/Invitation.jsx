@@ -192,12 +192,46 @@ const CEREMONY_GLOW = { ...placed(ceremonyGlowLayout), name: 'arch' }
 // slowly and less steeply). How far, in pixels of the picture, becomes a share of each flower's
 // own size.
 const unit = (i, k) => (((Math.sin((i + 1) * 12.9898 + k * 78.233) * 43758.5453) % 1) + 1) % 1
+
+// Each moving piece of the pages (a floating lotus or lily pad, a drifting petal, a rocking
+// flower) has keyframes of its own, its few pixels and degrees written into them. Chrome on
+// Android works out every moving piece again each time the page is drawn (and with the water, the
+// petals and the falls the page is drawn every frame); keyframes that look their distances up
+// (var()) take it nearly twice as long. And a piece's two motions run on the piece itself, one on
+// `translate` (or `rotate`), the other on `transform`, which comes after it: the piece moves
+// exactly as when the second ran on the picture inside it, with half as many pieces to work out.
+let movesCss = ''
+let moves = 0
+const move = (from, to) => {
+  const name = `invite-move-${++moves}`
+  movesCss += `@keyframes ${name} { from { ${from} } to { ${to} } }\n`
+  return name
+}
+// bobbing (a share of its own height) and, within that, drifting to and fro (a share of its own
+// width) and rocking (degrees)
+const bobbing = (bob, sway, tilt) => ({
+  '--bob': move(`translate: 0 ${-bob}%`, `translate: 0 ${bob}%`),
+  '--sway': move(`transform: translateX(${-sway}%) rotate(${-tilt}deg)`, `transform: translateX(${sway}%) rotate(${tilt}deg)`),
+})
+// rocking about its transform-origin (degrees): two slow swings out of step with each other
+const rocking = (tilt, tilt2) => ({
+  '--rock': move(`rotate: ${-tilt}deg`, `rotate: ${tilt}deg`),
+  '--rock-2': move(`transform: rotate(${-tilt2}deg)`, `transform: rotate(${tilt2}deg)`),
+})
+// drifting this way and that (shares of its own width and height), rising and settling as it goes
+// (by `lift`, if at all), and turning a little about its middle (degrees)
+const drifting = (dx, dy, turn, lift) => ({
+  '--drift': move(
+    `translate: ${-dx}% ${-dy}%${lift ? '; scale: 1' : ''}`,
+    `translate: ${dx}% ${dy}%${lift ? `; scale: ${lift}` : ''}`,
+  ),
+  '--turn': move(`transform: rotate(${-turn}deg)`, `transform: rotate(${turn}deg)`),
+})
+
 const floating = (piece, i, big) => {
   const reach = big ? 6 : 3 + 1.5 * Math.min(1, (piece.w * 1125) / 60) // pixels of the picture
   return {
-    '--bob': `${(reach / (piece.h * 2000)) * 100}%`,
-    '--sway': `${((reach * 0.8) / (piece.w * 1125)) * 100}%`,
-    '--tilt': `${big ? 0.7 : 1.8}deg`,
+    ...bobbing((reach / (piece.h * 2000)) * 100, ((reach * 0.8) / (piece.w * 1125)) * 100, big ? 0.7 : 1.8),
     '--bob-time': `${(big ? 4.2 : 3) + unit(i, 1) * 1.8}s`,
     '--sway-time': `${(big ? 5.6 : 4.2) + unit(i, 2) * 2.4}s`,
     '--bob-delay': `${-unit(i, 3) * 5}s`,
@@ -237,8 +271,7 @@ const FAMILIES_PADS = familiesLayout.lotus.pads
       },
       rock: {
         transformOrigin: `${pad.flower.ox * 100}% ${pad.flower.oy * 100}%`,
-        '--tilt': `${(1.6 + unit(i + 80, 5) * 0.8).toFixed(2)}deg`,
-        '--tilt-2': `${(0.8 + unit(i + 80, 6) * 0.4).toFixed(2)}deg`,
+        ...rocking(+(1.6 + unit(i + 80, 5) * 0.8).toFixed(2), +(0.8 + unit(i + 80, 6) * 0.4).toFixed(2)),
         '--rock-time': `${(4.4 + unit(i + 80, 7) * 1.8).toFixed(2)}s`,
         '--rock-time-2': `${(6.8 + unit(i + 80, 8) * 2.6).toFixed(2)}s`,
         '--rock-delay': `${(-unit(i + 80, 9) * 6).toFixed(2)}s`,
@@ -256,9 +289,11 @@ const FAMILIES_PETALS = familiesLayout.petals.map((petal, i) => {
   return {
     ...placedFamilies(petal),
     drift: {
-      '--dx': `${((reach * Math.cos(way)) / (petal.w * 1125)) * 100}%`,
-      '--dy': `${((reach * Math.sin(way)) / (petal.h * 2000)) * 100}%`,
-      '--turn': `${(5 + unit(i + 100, 3) * 5).toFixed(2)}deg`,
+      ...drifting(
+        ((reach * Math.cos(way)) / (petal.w * 1125)) * 100,
+        ((reach * Math.sin(way)) / (petal.h * 2000)) * 100,
+        +(5 + unit(i + 100, 3) * 5).toFixed(2),
+      ),
       '--drift-time': `${(7 + unit(i + 100, 4) * 5).toFixed(2)}s`,
       '--turn-time': `${(5.5 + unit(i + 100, 5) * 4).toFixed(2)}s`,
       '--drift-delay': `${(-unit(i + 100, 6) * 12).toFixed(2)}s`,
@@ -269,10 +304,7 @@ const FAMILIES_PETALS = familiesLayout.petals.map((petal, i) => {
 // The peacock feather on the water: it rocks slowly about its middle, and rises and settles a
 // little (a few pixels of the picture) as the water lifts it
 const FAMILIES_FEATHER_DRIFT = {
-  '--dx': `${(1.5 / 748) * 100}%`,
-  '--dy': `${(2.5 / 363) * 100}%`,
-  '--lift': 1.01,
-  '--turn': '0.9deg',
+  ...drifting((1.5 / 748) * 100, (2.5 / 363) * 100, 0.9, 1.01),
   '--drift-time': '5.8s',
   '--turn-time': '8.6s',
   '--drift-delay': '-2.1s',
@@ -296,9 +328,7 @@ const FESTIVITIES_LOTUS = festivitiesLayout.lotus.map((piece, i) => ({
   float: floating(piece, i + 20, piece.w > 0.09),
 }))
 const FESTIVITIES_SWAN_FLOAT = {
-  '--bob': `${(2.5 / 144) * 100}%`,
-  '--sway': `${(2 / 106) * 100}%`,
-  '--tilt': '0.8deg',
+  ...bobbing((2.5 / 144) * 100, (2 / 106) * 100, 0.8),
   '--bob-time': '4.6s',
   '--sway-time': '6.4s',
   '--bob-delay': '-1.3s',
@@ -384,8 +414,7 @@ const VENUE_LOTUS = venueLotusLayout.pieces.map((piece, i) => {
     ...placedVenue(piece),
     rock: {
       transformOrigin: `${piece.ox * 100}% ${piece.oy * 100}%`,
-      '--tilt': `${tilt.toFixed(2)}deg`,
-      '--tilt-2': `${(tilt * 0.45).toFixed(2)}deg`,
+      ...rocking(+tilt.toFixed(2), +(tilt * 0.45).toFixed(2)),
       '--rock-time': `${(3.6 + unit(i + 40, 1) * 2.4).toFixed(2)}s`,
       '--rock-time-2': `${(5.8 + unit(i + 40, 2) * 3.2).toFixed(2)}s`,
       '--rock-delay': `${(-unit(i + 40, 3) * 6).toFixed(2)}s`,
@@ -393,6 +422,10 @@ const VENUE_LOTUS = venueLotusLayout.pieces.map((piece, i) => {
     },
   }
 })
+// (and the moving pieces' keyframes, all written now, into the page)
+const movesSheet = document.getElementById('invite-moves') ?? document.head.appendChild(document.createElement('style'))
+movesSheet.id = 'invite-moves'
+movesSheet.textContent = movesCss
 
 // Unveiling the ceremony page's wording, each time the page arrives: the peacock feather floats
 // down, rocking like a falling leaf, and the ornament beneath it opens out from its middle; "The
