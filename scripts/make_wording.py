@@ -374,7 +374,7 @@ def invitation():
 # stay where they were.
 
 FAMILIES_NAMES = (
-    [("Yellambhai Jayasimha Reddy", "script", 1)],
+    [("Yellambhai Jayasimha", "script", 1)],
     [("and Smt. ", "serif", 0.53), ("Dattasri", "script", 1)],
     [("Kondeti Gopala Krishna", "script", 1)],
     [("and Smt. ", "serif", 0.53), ("Durga Vani", "script", 1)],
