@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { FRAME_GAP } from './frameGap'
 import { drawScale } from './drawScale'
+import { rest } from './android'
 import { trackSize } from './trackSize'
 
 // Soft pink petals drifting down: each sways from side to side, turns and tumbles as it falls
@@ -187,7 +188,10 @@ export default function PetalFall({
       }
     }
     raf = requestAnimationFrame(frame)
-    return () => cancelAnimationFrame(raf)
+    return () => {
+      cancelAnimationFrame(raf)
+      rest(canvas, st)
+    }
   }, [active, count, breeze, scale, from])
 
   return <canvas ref={canvasRef} className={className} aria-hidden="true" />

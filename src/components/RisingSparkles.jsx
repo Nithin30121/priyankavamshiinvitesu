@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { FRAME_GAP } from './frameGap'
 import { drawScale } from './drawScale'
+import { rest } from './android'
 import { trackSize } from './trackSize'
 
 // Tiny specks of golden light drifting up through the ceremony page's arch, around the couple:
@@ -145,7 +146,10 @@ export default function RisingSparkles({ active, className, config = CEREMONY })
       st.specks = st.specks.filter((p) => p.age < p.life && p.v - p.rise * p.age > cfg.gone[0])
     }
     raf = requestAnimationFrame(frame)
-    return () => cancelAnimationFrame(raf)
+    return () => {
+      cancelAnimationFrame(raf)
+      rest(canvas, st)
+    }
   }, [active, config])
 
   return <canvas ref={canvasRef} className={className} aria-hidden="true" />

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { FRAME_GAP } from './frameGap'
 import { drawScale } from './drawScale'
+import { rest } from './android'
 import { trackSize } from './trackSize'
 import { COLORS, petalSprite } from './PetalFall.jsx'
 
@@ -204,7 +205,10 @@ export default function PondPetals({ active, onLand, className }) {
       st.petals = st.petals.filter((p) => p.age < p.fall + p.afloat)
     }
     raf = requestAnimationFrame(frame)
-    return () => cancelAnimationFrame(raf)
+    return () => {
+      cancelAnimationFrame(raf)
+      rest(canvas, st)
+    }
   }, [active])
 
   return <canvas ref={canvasRef} className={className} aria-hidden="true" />

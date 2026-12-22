@@ -127,7 +127,12 @@ export default function LivingPicture({ src, mapSrc, fragment, active, warm, win
     inTurn(async () => {
       if (cancelled) return
       const [image, map] = await Promise.all([decode(src, false), decode(mapSrc, true)])
-      if (cancelled) return
+      if (cancelled) {
+        // (let go of while it was being decoded: nothing to keep them for)
+        image.close?.()
+        map.close?.()
+        return
+      }
       rendererRef.current = createPictureRenderer(canvasRef.current, image, map, fragment)
       // (uploaded: the graphics card has its own copies now)
       image.close?.()

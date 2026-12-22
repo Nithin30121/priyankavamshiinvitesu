@@ -101,6 +101,7 @@ import PetalFall, { WISTERIA } from './PetalFall.jsx'
 import PondPetals from './PondPetals.jsx'
 import RisingSparkles from './RisingSparkles.jsx'
 import { angleFrom, phoneTilt } from './phoneTilt'
+import { ANDROID } from './android'
 import { INVITATION_BREEZE, NIGHT_BREEZE, POND, WATERFALL } from '../gl/pictureShaders'
 
 // The night breeze on the festivities page: gusts that build slowly and ease away (0 calm → 1 a
@@ -916,15 +917,17 @@ export default function Invitation({ onSettled }) {
       return (
         <>
           <img className="invite__scene-pavilion" src={layer.src} alt="" draggable="false" style={layer.box} />
-          <LivingPicture
-            className="invite__living invite__falls"
-            style={VENUE_FALLS.box}
-            src={VENUE_FALLS.src}
-            mapSrc={venueFallsMapUrl}
-            fragment={WATERFALL}
-            warm={furthest >= 3}
-            active={venueInView}
-          />
+          {near(4) && (
+            <LivingPicture
+              className="invite__living invite__falls"
+              style={VENUE_FALLS.box}
+              src={VENUE_FALLS.src}
+              mapSrc={venueFallsMapUrl}
+              fragment={WATERFALL}
+              warm={furthest >= 3}
+              active={venueInView}
+            />
+          )}
         </>
       )
     if (layer.name === 'lotus')
@@ -963,6 +966,13 @@ export default function Invitation({ onSettled }) {
   // the furthest page come to rest on: the moving pictures of the page after it are set up while
   // it is looked at, so they are ready by the time that page is reached
   const [furthest, setFurthest] = useState(0)
+  // the page last come to rest on. On an Android phone only it and the pages either side of it keep
+  // their moving pictures (water, waterfalls, flowers in the breeze): a page further away lets go
+  // of its moving picture's memory, and it is set up again (from the browser's own copy of its
+  // pictures) once the page is next door again, so it is ready by the time the page is reached. The
+  // still picture is always there underneath (see android.js).
+  const [restingOn, setRestingOn] = useState(0)
+  const near = (i) => !ANDROID || Math.abs(restingOn - i) <= 1
   // How many of the pages are put together. Only the first two at first: the rest, a page at a
   // time once the card has arrived, whenever the browser has a moment, so putting them together
   // never holds up the arrival (they are two swipes away). Swiping on sooner puts them together
@@ -1093,7 +1103,10 @@ export default function Invitation({ onSettled }) {
     setLakesideInView(v > 4.001)
     setLakesideSettled(v > 4.995)
     const page = Math.round(v)
-    if (Math.abs(v - page) < 0.005) setFurthest((was) => Math.max(was, page))
+    if (Math.abs(v - page) < 0.005) {
+      setFurthest((was) => Math.max(was, page))
+      setRestingOn(page)
+    }
     if (v > 0.001) setBuilt((was) => Math.max(was, Math.min(6, Math.floor(v) + 3)))
     if (v > 4.55) setLakesideShown(true)
     else if (v < 4.2) setLakesideShown(false)
@@ -1142,7 +1155,7 @@ export default function Invitation({ onSettled }) {
       tabIndex={0}
     >
       <section className={turned(0)} role="img" aria-label="The Timeless Union of Priyanka and Vamshi">
-        <Unchanged unless={[reduce, breezeOn, inviteInView]}>
+        <Unchanged unless={[reduce, breezeOn, inviteInView, near(0)]}>
           <div className="invite__depth">
             {/* the slow camera drift over the whole scene, while the page can be seen (it keeps the
                 page busy every frame); none for reduced motion */}
@@ -1221,15 +1234,17 @@ export default function Invitation({ onSettled }) {
                       reduced motion */}
                   {!reduce && (
                     <div className={`invite__scene-plane invite__breeze${breezeOn ? ' invite__breeze--on' : ''}`}>
-                      <LivingPicture
-                        className="invite__living invite__falls"
-                        style={{ left: 0, top: 0, width: '100%', height: '100%' }}
-                        src={invitationPlainUrl}
-                        mapSrc={invitationMotionUrl}
-                        fragment={INVITATION_BREEZE}
-                        active={inviteInView && breezeOn}
-                        wind={wind}
-                      />
+                      {near(0) && (
+                        <LivingPicture
+                          className="invite__living invite__falls"
+                          style={{ left: 0, top: 0, width: '100%', height: '100%' }}
+                          src={invitationPlainUrl}
+                          mapSrc={invitationMotionUrl}
+                          fragment={INVITATION_BREEZE}
+                          active={inviteInView && breezeOn}
+                          wind={wind}
+                        />
+                      )}
                     </div>
                   )}
                   {/* the lotus between their hands glowing softly, swelling and fading like a slow
@@ -1376,14 +1391,14 @@ export default function Invitation({ onSettled }) {
         onPointerDown={reduce ? undefined : onPondDown}
         onPointerMove={reduce ? undefined : onPondMove}
       >
-        <Unchanged unless={[reduce, lotusInView, familiesShown, inviteArrived]}>
+        <Unchanged unless={[reduce, lotusInView, familiesShown, inviteArrived, near(1)]}>
           <div className="invite__depth">
             <PageFill src={familiesPlainUrl} />
             <motion.div className="invite__frame" style={{ scale: lotus.scale, opacity: lotus.opacity }}>
               <img className="invite__art" src={familiesBackdropUrl} alt="" draggable="false" />
               {/* the pond's water gently moving and glinting, beneath everything on it and the wording
                   too; still for reduced motion */}
-              {!reduce && (
+              {!reduce && near(1) && (
                 <LivingPicture
                   className="invite__art invite__living"
                   src={familiesBackdropUrl}
@@ -1591,7 +1606,7 @@ export default function Invitation({ onSettled }) {
         role="group"
         aria-label="Venue and Location. The Bliss at Aubrey, Aubrey, Texas, USA. Scan or tap the QR code for the location."
       >
-        <Unchanged when={built > 4} unless={[reduce, venueInView, venueShown, venueSettled, furthest >= 3]}>
+        <Unchanged when={built > 4} unless={[reduce, venueInView, venueShown, venueSettled, furthest >= 3, near(4)]}>
           <PageFill src={venueUrl} />
           <motion.div className="invite__frame" style={{ scale: venue.scale, opacity: venue.opacity }}>
             <img className="invite__art" src={venueBackdropUrl} alt="" draggable="false" />
@@ -1642,16 +1657,18 @@ export default function Invitation({ onSettled }) {
                   as soon as the page moves); none for reduced motion */}
               {!reduce && (
                 <div className={`invite__scene-plane invite__breeze${venueSettled ? ' invite__breeze--on' : ''}`}>
-                  <LivingPicture
-                    className="invite__living invite__falls"
-                    style={VENUE_BREEZE.box}
-                    src={VENUE_BREEZE.src}
-                    mapSrc={venueBreezeMapUrl}
-                    fragment={NIGHT_BREEZE}
-                    warm={furthest >= 3}
-                    active={venueSettled}
-                    wind={wind}
-                  />
+                  {near(4) && (
+                    <LivingPicture
+                      className="invite__living invite__falls"
+                      style={VENUE_BREEZE.box}
+                      src={VENUE_BREEZE.src}
+                      mapSrc={venueBreezeMapUrl}
+                      fragment={NIGHT_BREEZE}
+                      warm={furthest >= 3}
+                      active={venueSettled}
+                      wind={wind}
+                    />
+                  )}
                 </div>
               )}
             </div>
@@ -1688,7 +1705,7 @@ export default function Invitation({ onSettled }) {
         role="group"
         aria-label="Kindly reply. RSVP. Please let us know if you will be joining our celebration."
       >
-        <Unchanged when={built > 5} unless={[reduce, lakesideInView, lakesideShown, lakesideSettled, furthest >= 4]}>
+        <Unchanged when={built > 5} unless={[reduce, lakesideInView, lakesideShown, lakesideSettled, furthest >= 4, near(5)]}>
           <PageFill src={lakesideUrl} />
           <motion.div className="invite__frame" style={{ scale: lakeside.scale, opacity: lakeside.opacity }}>
             <img className="invite__art" src={lakesideBackdropUrl} alt="" draggable="false" />
@@ -1717,16 +1734,18 @@ export default function Invitation({ onSettled }) {
                   as the page moves); none for reduced motion */}
               {!reduce && (
                 <div className={`invite__scene-plane invite__breeze${lakesideSettled ? ' invite__breeze--on' : ''}`}>
-                  <LivingPicture
-                    className="invite__living invite__falls"
-                    style={LAKESIDE_LIVING.box}
-                    src={LAKESIDE_LIVING.src}
-                    mapSrc={lakesideLivingMapUrl}
-                    fragment={NIGHT_BREEZE}
-                    warm={furthest >= 4}
-                    active={lakesideSettled}
-                    wind={wind}
-                  />
+                  {near(5) && (
+                    <LivingPicture
+                      className="invite__living invite__falls"
+                      style={LAKESIDE_LIVING.box}
+                      src={LAKESIDE_LIVING.src}
+                      mapSrc={lakesideLivingMapUrl}
+                      fragment={NIGHT_BREEZE}
+                      warm={furthest >= 4}
+                      active={lakesideSettled}
+                      wind={wind}
+                    />
+                  )}
                 </div>
               )}
               {/* the sun's glow over it all, breathing, its rays drifting slowly */}
