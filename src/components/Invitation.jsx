@@ -83,19 +83,6 @@ import venueBreezeMapUrl from '../assets/venue-breeze-map.png'
 import venueShineUrl from '../assets/venue-code-shine.webp'
 import venueShineGlowUrl from '../assets/venue-code-shine-glow.webp'
 import venueLotusLayout from '../assets/venue-lotus.json'
-// The sixth page: a marble terrace by a lake at sunset, the palace across the water…
-import lakesideUrl from '../assets/lakeside.webp'
-// …built up from its own layers so each can move on its own (made by scripts/make_lakeside.py from
-// the hand-made layers for it; stacked, they are the picture): the sky, then back to front the
-// lake with the palace and the hills, the terrace, the sun low behind the leaves, the flowering
-// vines framing it all and the sun's glow and rays over them
-import lakesideBackdropUrl from '../assets/lakeside-backdrop.webp'
-import lakesideLayout from '../assets/lakeside-layers.json'
-// …and what moves on it at rest: the lake rippling, the flowers in the breeze and the lotus in the
-// golden bowl (made by scripts/make_lakeside.py)
-import lakesideLivingMapUrl from '../assets/lakeside-living-map.png'
-// …and its wording, the RSVP, piece by piece, with its "RSVP NOW" button (made by the same script)
-import lakesideTextLayout from '../assets/lakeside-text.json'
 import LivingPicture from './LivingPicture.jsx'
 import PetalFall, { WISTERIA } from './PetalFall.jsx'
 import PondPetals from './PondPetals.jsx'
@@ -377,38 +364,6 @@ const VENUE_BREEZE = placedVenue(venueLayout.breeze)
 // its stem, each in its own time and by its own few degrees, while the lily pads stay where they
 // float
 const VENUE_LOTUS_REST = placedVenue(venueLotusLayout.rest)
-// the lakeside page's layers (the lake, the terrace, the sun, the flowers and the sun's glow, back
-// to front) over its sky, each where it sits on the picture
-const LAKESIDE_FILES = import.meta.glob('../assets/lakeside-*.webp', { eager: true, import: 'default' })
-const LAKESIDE_LAYERS = lakesideLayout.layers.map(placedIn(LAKESIDE_FILES))
-// the sun's glow is over all the rest, even what moves at rest (the page, drawn moving, under it)
-const LAKESIDE_GLOW = LAKESIDE_LAYERS.find((layer) => layer.name === 'glow')
-const LAKESIDE_BELOW = LAKESIDE_LAYERS.filter((layer) => layer !== LAKESIDE_GLOW)
-const LAKESIDE_LIVING = placedIn(LAKESIDE_FILES)(lakesideLayout.living)
-// the RSVP on its sky, piece by piece, top to bottom, and the button under it: the button's picture
-// (with its shadow round it) placed on the button itself, the part that takes a tap
-const LAKESIDE_TEXT = lakesideTextLayout.lines.map(placedIn(LAKESIDE_FILES))
-const LAKESIDE_BUTTON = placedIn(LAKESIDE_FILES)(lakesideTextLayout.button)
-const LAKESIDE_LINK_BOX = placedIn({})(lakesideTextLayout.link).box
-const LAKESIDE_BUTTON_ART = (({ button: b, link: l }) => ({
-  left: `${((b.x - l.x) / l.w) * 100}%`,
-  top: `${((b.y - l.y) / l.h) * 100}%`,
-  width: `${(b.w / l.w) * 100}%`,
-  height: `${(b.h / l.h) * 100}%`,
-}))(lakesideTextLayout)
-// where "RSVP NOW" leads: the RSVP form (opened in a new tab, so the card stays open behind it)
-const LAKESIDE_RSVP_LINK =
-  'https://docs.google.com/forms/d/e/1FAIpQLSeQ7ABRQuJK7EfUMqUNgQNALAv09-07-U8dXN_LlgGhTfErPw/viewform?usp=publish-editor'
-// a glint of gold sweeping across the button's rim and letters every few seconds, once it has been
-// unveiled (as across the venue page's QR code)
-const LAKESIDE_SHINE = [
-  ['invite__shine invite__shine--glow', LAKESIDE_FILES['../assets/lakeside-rsvp-shine-glow.webp']],
-  ['invite__shine', LAKESIDE_FILES['../assets/lakeside-rsvp-shine.webp']],
-].map(([className, url]) => ({ className, mask: { WebkitMaskImage: `url(${url})`, maskImage: `url(${url})` } }))
-// The glow breathes and its rays drift slowly to and fro, about the sun
-const LAKESIDE_SUN_ORIGIN = `${((lakesideLayout.sun.x - LAKESIDE_GLOW.x) / LAKESIDE_GLOW.w) * 100}% ${
-  ((lakesideLayout.sun.y - LAKESIDE_GLOW.y) / LAKESIDE_GLOW.h) * 100
-}%`
 const VENUE_LOTUS = venueLotusLayout.pieces.map((piece, i) => {
   const tilt = 2.8 + unit(i + 40, 5) * 1.2
   return {
@@ -570,24 +525,6 @@ const popIn = (delay) => ({
     scale: { duration: 0.8, delay, times: [0, 0.5, 0.78, 1], ease: 'easeOut' },
   },
 })
-// Unveiling the lakeside page's RSVP, each time the page arrives, in the same spirit: the lotus
-// draws out along its lines; "KINDLY REPLY" draws out from its words along the lines either side;
-// "RSVP" is written in by a soft sweep; the divider beneath draws out from its flower; the
-// invitation to reply rises, line by line; the button comes up, and the glint begins to cross it;
-// last, the closing divider draws out. When each piece of lakeside-text.json starts, top to bottom
-// (seconds after the page arrives, before all of it is quickened by QUICKER), and the button:
-const LAKESIDE_UNVEIL_AT = [0.1, 0.4, 0.85, 1.75, 2.05, 2.25, 2.45, 3.45]
-const LAKESIDE_REVEAL = lakesideTextLayout.lines.map((piece, i) => {
-  const at = LAKESIDE_UNVEIL_AT[i] ?? 2 + i * 0.2
-  if (piece.flower) return quicker(drawOut(piece.flower, at))
-  return quicker(piece.sweep ? sweepIn(at) : riseUp(at))
-})
-const LAKESIDE_BUTTON_UNVEIL = quicker({
-  from: { opacity: 0, y: 14, scale: 0.94 },
-  to: { opacity: 1, y: 0, scale: 1 },
-  transition: { duration: 0.95, delay: 2.85, ease: UNVEIL_EASE },
-})
-const LAKESIDE_SHINE_TIMING = { duration: 2.2, ease: 'easeInOut', repeat: Infinity, repeatDelay: 4.6, delay: 4.1 * QUICKER }
 const FESTIVITIES_UNVEIL = festivitiesTextLayout.lines.map((piece, i) => {
   const at = FESTIVITIES_UNVEIL_AT[i] ?? 2 + i * 0.2
   if (piece.flower) return quicker(drawOut(piece.flower, at))
@@ -604,8 +541,8 @@ const TURMERIC_SHINE_TIMING = { duration: 1.4, ease: 'easeInOut', repeat: Infini
 // couple and, nearest of all, the lotus. Each lags behind as the page arrives and runs ahead as it
 // leaves (by these shares of the picture's height), then springs into its place once the page
 // has settled.
-// the six pages, by number: each has a resting place for a swipe
-const PAGE_STOPS = [0, 1, 2, 3, 4, 5]
+// the five pages, by number: each has a resting place for a swipe
+const PAGE_STOPS = [0, 1, 2, 3, 4]
 
 const POP = { arch: [5, -3], water: [9, -6], couple: [13, -9], lotus: [20, -14] }
 // The venue page, the same way: the sky, its wording and the venue's emblem go with the page; then
@@ -631,11 +568,6 @@ const FESTIVITIES_POP = {
 // floating on it, the lily pads and lotus flowers (going on above the top, so none is ever cut
 // off as they come), the peacock feather and, nearest of all, the stones
 const FAMILIES_POP = { petals: [6, -4], lotus: [9, -6], feather: [12, -8], stones: [16, -11] }
-// The lakeside page, the same way: the sky, the sun and its glow go with the page; then the lake
-// with the palace, the terrace and, nearest of all, the flowers framing it
-const LAKESIDE_POP = { lake: [4, -3], terrace: [8, -5], flowers: [15, -10] }
-// a few pink petals drifting down from the flowers along the top
-const LAKESIDE_PETALS_FROM = [[0, 0.75], [0.82, 1]]
 const POP_SPRING = { stiffness: 140, damping: 16, mass: 1 }
 
 // Pop-up book on the first page, gently: as the clouds clear, the whole picture settles into place
@@ -780,15 +712,6 @@ const cardPictures = [
     ...VENUE_LOTUS.map((l) => l.src),
     venueUrl,
   ],
-  [
-    lakesideBackdropUrl,
-    ...LAKESIDE_LAYERS.map((l) => l.src),
-    LAKESIDE_LIVING.src,
-    lakesideLivingMapUrl,
-    ...LAKESIDE_TEXT.map((l) => l.src),
-    LAKESIDE_BUTTON.src,
-    lakesideUrl,
-  ],
 ]
 /** All of it, in the order it is needed, each picture once (the lotus page's plain picture is one
  * of its layers and also its fill), so each part can be decoded before it is needed: the first,
@@ -838,7 +761,7 @@ const Unchanged = memo(
  *
  * Once it has settled, swiping up turns to the next pages: the families' invitation (with its
  * gently moving water), the wedding festivities (built up from its layers), the wedding
- * ceremony, the venue and location, then the lakeside at sunset.
+ * ceremony, then, last, the venue and location.
  */
 export default function Invitation({ onSettled }) {
   const reduce = useReducedMotion()
@@ -960,9 +883,6 @@ export default function Invitation({ onSettled }) {
   const [ceremonyInView, setCeremonyInView] = useState(false)
   const [venueInView, setVenueInView] = useState(false)
   const [venueSettled, setVenueSettled] = useState(false)
-  const [lakesideInView, setLakesideInView] = useState(false)
-  const [lakesideSettled, setLakesideSettled] = useState(false)
-  const [lakesideShown, setLakesideShown] = useState(false)
   // the furthest page come to rest on: the moving pictures of the page after it are set up while
   // it is looked at, so they are ready by the time that page is reached
   const [furthest, setFurthest] = useState(0)
@@ -1011,10 +931,9 @@ export default function Invitation({ onSettled }) {
   // a petal settling on the pond rings the water too
   const landPetal = useCallback((u, v, strength) => pondRef.current?.rippleAt(u, v, strength), [])
 
-  // the breeze, while flowers it moves are drawn (the invitation's, the venue's and the
-  // lakeside's, each once its page has settled): only then, as its gusts keep the page busy
-  // every frame
-  const breezy = breezeOn || venueSettled || lakesideSettled
+  // the breeze, while flowers it moves are drawn (the invitation's and the venue's, each once its
+  // page has settled): only then, as its gusts keep the page busy every frame
+  const breezy = breezeOn || venueSettled
   const wind = useMotionValue(GUSTS[0])
   useEffect(() => {
     if (reduce || !breezy) return
@@ -1026,8 +945,8 @@ export default function Invitation({ onSettled }) {
   // nothing arrives) and the browser has a moment, a little at a time between the frames of
   // whatever is moving
   useEffect(() => {
-    if (!(inviteArrived || reduce) || built >= 6) return
-    const next = () => startTransition(() => setBuilt((was) => Math.min(6, was + 1)))
+    if (!(inviteArrived || reduce) || built >= 5) return
+    const next = () => startTransition(() => setBuilt((was) => Math.min(5, was + 1)))
     if (window.requestIdleCallback) {
       const id = requestIdleCallback(next, { timeout: 400 })
       return () => cancelIdleCallback(id)
@@ -1098,26 +1017,22 @@ export default function Invitation({ onSettled }) {
     setInviteStill(v < 0.003)
     setFestivitiesInView(v > 1.001 && v < 2.999)
     setCeremonyInView(v > 2.001 && v < 3.999)
-    setVenueInView(v > 3.001 && v < 4.999)
-    setVenueSettled(v > 3.995 && v < 4.005)
-    setLakesideInView(v > 4.001)
-    setLakesideSettled(v > 4.995)
+    setVenueInView(v > 3.001)
+    setVenueSettled(v > 3.995)
     const page = Math.round(v)
     if (Math.abs(v - page) < 0.005) {
       setFurthest((was) => Math.max(was, page))
       setRestingOn(page)
     }
-    if (v > 0.001) setBuilt((was) => Math.max(was, Math.min(6, Math.floor(v) + 3)))
-    if (v > 4.55) setLakesideShown(true)
-    else if (v < 4.2) setLakesideShown(false)
+    if (v > 0.001) setBuilt((was) => Math.max(was, Math.min(5, Math.floor(v) + 3)))
     if (v > 0.55 && v < 1.45) setFamiliesShown(true)
     else if (v < 0.2 || v > 1.8) setFamiliesShown(false)
     if (v > 1.55 && v < 2.45) setFestivitiesShown(true)
     else if (v < 1.2 || v > 2.8) setFestivitiesShown(false)
     if (v > 2.55 && v < 3.45) setCeremonyShown(true)
     else if (v < 2.2 || v > 3.8) setCeremonyShown(false)
-    if (v > 3.55 && v < 4.45) setVenueShown(true)
-    else if (v < 3.2 || v > 4.8) setVenueShown(false)
+    if (v > 3.55) setVenueShown(true)
+    else if (v < 3.2) setVenueShown(false)
   })
 
   // Depth while turning each page: the page being left stays pinned where it is and dims a
@@ -1129,7 +1044,6 @@ export default function Invitation({ onSettled }) {
   const festivities = usePageDepth(at, 2, reduce)
   const ceremony = usePageDepth(at, 3, reduce)
   const venue = usePageDepth(at, 4, reduce)
-  const lakeside = usePageDepth(at, 5, reduce)
 
   const settle = () => {
     setReady(true)
@@ -1694,112 +1608,6 @@ export default function Invitation({ onSettled }) {
                 style={VENUE_LINK_BOX}
                 aria-label="Open The Bliss at Aubrey in Google Maps"
               />
-            </div>
-          </motion.div>
-          <motion.div className="invite__shade" style={{ opacity: venue.shade }} aria-hidden="true" />
-        </Unchanged>
-      </section>
-
-      <section
-        className={turned(5, 'invite__page--lakeside')}
-        role="group"
-        aria-label="Kindly reply. RSVP. Please let us know if you will be joining our celebration."
-      >
-        <Unchanged when={built > 5} unless={[reduce, lakesideInView, lakesideShown, lakesideSettled, furthest >= 4, near(5)]}>
-          <PageFill src={lakesideUrl} />
-          <motion.div className="invite__frame" style={{ scale: lakeside.scale, opacity: lakeside.opacity }}>
-            <img className="invite__art" src={lakesideBackdropUrl} alt="" draggable="false" />
-            {/* the RSVP, lettered as the card's other pages are, painted on the sky, unveiled piece
-                by piece as the page arrives */}
-            <div className="invite__layer invite__lettering" aria-hidden="true">
-              {LAKESIDE_TEXT.map((piece, i) => unveiled(lakesideShown, piece, LAKESIDE_REVEAL[i]))}
-            </div>
-            {/* back to front over the sky: the lake with the palace, the terrace, the sun behind the
-                leaves and the flowers, each coming at its own speed like the layers of a pop-up book */}
-            <div
-              className={`invite__layer invite__scene${lakesideInView && !reduce ? ' invite__scene--live' : ''}`}
-              aria-hidden="true"
-            >
-              {LAKESIDE_BELOW.map((layer) =>
-                LAKESIDE_POP[layer.name] ? (
-                  <PopLayer key={layer.name} layer={layer} pop={LAKESIDE_POP[layer.name]} at={at} page={5} reduce={reduce} />
-                ) : (
-                  <div key={layer.name} className="invite__scene-plane">
-                    <img className={`invite__scene-${layer.name}`} src={layer.src} alt="" draggable="false" style={layer.box} />
-                  </div>
-                ),
-              )}
-              {/* once the page has settled: the lake rippling, the sun's path on it glinting, the
-                  flowers swaying in the breeze and the lotus bobbing in the golden bowl (gone as soon
-                  as the page moves); none for reduced motion */}
-              {!reduce && (
-                <div className={`invite__scene-plane invite__breeze${lakesideSettled ? ' invite__breeze--on' : ''}`}>
-                  {near(5) && (
-                    <LivingPicture
-                      className="invite__living invite__falls"
-                      style={LAKESIDE_LIVING.box}
-                      src={LAKESIDE_LIVING.src}
-                      mapSrc={lakesideLivingMapUrl}
-                      fragment={NIGHT_BREEZE}
-                      warm={furthest >= 4}
-                      active={lakesideSettled}
-                      wind={wind}
-                    />
-                  )}
-                </div>
-              )}
-              {/* the sun's glow over it all, breathing, its rays drifting slowly */}
-              <div className="invite__scene-plane">
-                <img
-                  className="invite__scene-glow"
-                  src={LAKESIDE_GLOW.src}
-                  alt=""
-                  draggable="false"
-                  style={{ ...LAKESIDE_GLOW.box, transformOrigin: LAKESIDE_SUN_ORIGIN }}
-                />
-              </div>
-            </div>
-            {/* a few petals drifting down over it all; none for reduced motion */}
-            {!reduce && (
-              <PetalFall
-                className="invite__petals"
-                active={lakesideInView}
-                count={12}
-                breeze={10}
-                scale={0.85}
-                from={LAKESIDE_PETALS_FROM}
-              />
-            )}
-            {/* "RSVP NOW", over it all: coming up last as the page arrives, a glint of gold crossing
-                it every few seconds, pressing in a little when tapped */}
-            <div className="invite__layer invite__links">
-              <motion.a
-                className="invite__rsvp"
-                href={LAKESIDE_RSVP_LINK || undefined}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={LAKESIDE_LINK_BOX}
-                aria-label="RSVP now"
-                initial={reduce ? false : LAKESIDE_BUTTON_UNVEIL.from}
-                animate={reduce || lakesideShown ? LAKESIDE_BUTTON_UNVEIL.to : LAKESIDE_BUTTON_UNVEIL.from}
-                transition={lakesideShown ? LAKESIDE_BUTTON_UNVEIL.transition : { duration: 0 }}
-              >
-                <span className="invite__rsvp-face">
-                  <img src={LAKESIDE_BUTTON.src} alt="" draggable="false" style={LAKESIDE_BUTTON_ART} />
-                  {!reduce &&
-                    lakesideShown &&
-                    LAKESIDE_SHINE.map(({ className, mask }) => (
-                      <motion.span
-                        key={className}
-                        className={className}
-                        style={{ ...LAKESIDE_BUTTON_ART, ...mask }}
-                        initial={VENUE_SHINE_FROM}
-                        animate={VENUE_SHINE_TO}
-                        transition={LAKESIDE_SHINE_TIMING}
-                      />
-                    ))}
-                </span>
-              </motion.a>
             </div>
           </motion.div>
         </Unchanged>
